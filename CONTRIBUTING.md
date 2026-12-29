@@ -32,9 +32,9 @@ Do remember to mark each line of code that is either added or edited (excluding 
 Surround the new code with:
 
 ```
-// ANK -->
+// HAB -->
 ...
-// ANK <--
+// HAB <--
 ```
 
 ## Linting
