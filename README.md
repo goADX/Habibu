@@ -1,6 +1,6 @@
 <div align="center">
 
-<a href="https://github.com/goADX/Habibu">
+<a href="https://goadx.github.io/Habibu/">
     <img src="./.github/assets/icon.png" alt="habibu logo" title="habibu logo" width="80"/>
 </a>
 
@@ -89,7 +89,7 @@ Pull requests are welcome. For major changes, please open an issue first to disc
 
 <details><summary>Issues</summary>
 
-[Website](https://github.com/goADX/Habibu)
+[Website](https://goadx.github.io/Habibu/)
 
 1. **Before reporting a new issue, take a look at the [FAQ](https://anikku-app.github.io/docs/faq/general), the [changelog](https://github.com/goADX/Habibu/releases) and the already opened [issues](https://github.com/goADX/Habibu/issues).**
 2. If you are unsure, ask here: [![Discord](https://img.shields.io/discord/1242381704459452488.svg?label=&labelColor=6A7EC2&color=7389D8&logo=discord&logoColor=FFFFFF)](https://discord.gg/85jB7V5AJR)
