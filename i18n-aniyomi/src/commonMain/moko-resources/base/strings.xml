@@ -207,6 +207,7 @@
     <string name="editor_create_error">Unable to create file</string>
     <string name="editor_rename_error">Unable to rename file</string>
     <string name="editor_delete_error">Unable to delete file</string>
+    <string name="editor_delete_file">Delete file</string>
     <string name="editor_delete_file_confirmation">Do you wish to delete the file \"%s\"?</string>
     <!-- Player settings - Advanced -->
     <string name="pref_player_advanced">Advanced</string>
