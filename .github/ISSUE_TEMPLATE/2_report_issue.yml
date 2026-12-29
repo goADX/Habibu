@@ -1,5 +1,5 @@
 name: 🐞 Issue report
-description: Report an issue in Anikku
+description: Report an issue in Habibu
 labels: [bug]
 body:
   - type: textarea
@@ -49,8 +49,8 @@ body:
   - type: input
     id: anikku-version
     attributes:
-      label: Anikku version
-      description: You can find your Anikku version in **More → About**.
+      label: Habibu version
+      description: You can find your Habibu version in **More → About**.
       placeholder: |
         Example: "0.2.0"
     validations:
@@ -95,11 +95,11 @@ body:
           required: true
         - label: I have gone through the [FAQ](https://anikku-app.github.io/docs/faq/general) and [troubleshooting guide](https://anikku-app.github.io/docs/guides/troubleshooting/).
           required: true
-        - label: I have updated the app to **[latest version](https://github.com/komikku-app/anikku/releases/latest)**.
+        - label: I have updated the app to **[latest version](https://github.com/goADX/Habibu/releases/latest)**.
           required: true
         - label: I have filled out all of the requested information in this form, including specific version numbers.
           required: true
-        - label: I understand that **Anikku does not have or fix any extensions**, and I **will not receive help** for any issues related to sources or extensions.
+        - label: I understand that **Habibu does not have or fix any extensions**, and I **will not receive help** for any issues related to sources or extensions.
           required: true
 
   - type: "textarea"
@@ -115,4 +115,4 @@ body:
         Add a :+1: [reaction] to [issues you find important].
 
         [reaction]: https://github.blog/2016-03-10-add-reactions-to-pull-requests-issues-and-comments/
-        [issues you find important]: https://github.com/komikku-app/anikku/issues?q=is%3Aissue+is%3Aopen+sort%3Areactions-%2B1-desc
+        [issues you find important]: https://github.com/goADX/Habibu/issues?q=is%3Aissue+is%3Aopen+sort%3Areactions-%2B1-desc
