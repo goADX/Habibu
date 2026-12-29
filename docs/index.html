@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Habibu – Free and open source anime watcher for Android</title>
+<meta name="description" content="Habibu is a free and open source anime watcher for Android. Discover and watch anime, cartoons, series, and more.">
+<style>
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --border: #30363d;
+    --text: #e6edf3;
+    --muted: #8b949e;
+    --accent: #7389d8;
+    --accent-hover: #8b9ee8;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+  }
+  .wrap { max-width: 900px; margin: 0 auto; padding: 0 24px; }
+  header {
+    text-align: center;
+    padding: 72px 24px 48px;
+  }
+  header img.logo { width: 96px; height: 96px; border-radius: 22px; }
+  h1 { font-size: 3rem; margin: 16px 0 8px; letter-spacing: -1px; }
+  .tagline { color: var(--muted); font-size: 1.2rem; max-width: 560px; margin: 0 auto; }
+  .cta { margin-top: 32px; display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+  .btn {
+    display: inline-block;
+    padding: 12px 28px;
+    border-radius: 10px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background .15s ease;
+  }
+  .btn-primary { background: var(--accent); color: #0d1117; }
+  .btn-primary:hover { background: var(--accent-hover); }
+  .btn-secondary { border: 1px solid var(--border); color: var(--text); }
+  .btn-secondary:hover { background: var(--surface); }
+  section { padding: 40px 0; }
+  h2 { font-size: 1.6rem; margin-bottom: 16px; }
+  .screenshot {
+    width: 100%;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+  }
+  ul.features { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  ul.features li {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 18px;
+  }
+  @media (max-width: 600px) { ul.features { grid-template-columns: 1fr; } h1 { font-size: 2.2rem; } }
+  footer {
+    border-top: 1px solid var(--border);
+    margin-top: 40px;
+    padding: 24px;
+    text-align: center;
+    color: var(--muted);
+    font-size: .9rem;
+  }
+  footer a { color: var(--accent); }
+</style>
+</head>
+<body>
+
+<header>
+  <img class="logo" src="https://raw.githubusercontent.com/goADX/Habibu/master/.github/assets/icon.png" alt="Habibu logo">
+  <h1>Habibu</h1>
+  <p class="tagline">Free and open source anime watcher for Android. Discover and watch anime, cartoons, series, and more — easier than ever.</p>
+  <div class="cta">
+    <a class="btn btn-primary" href="https://github.com/goADX/Habibu/releases/latest">Download</a>
+    <a class="btn btn-secondary" href="https://github.com/goADX/Habibu">View on GitHub</a>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <section>
+    <img class="screenshot" src="https://raw.githubusercontent.com/goADX/Habibu/master/.github/readme-images/screens.png" alt="Screenshots of the Habibu app">
+  </section>
+
+  <section>
+    <h2>Features</h2>
+    <ul class="features">
+      <li>📺 A configurable player built on mpv-android</li>
+      <li>⬇️ Downloads for offline viewing</li>
+      <li>📈 Tracker support: MyAnimeList, AniList, Kitsu, Simkl, Shikimori, Bangumi</li>
+      <li>✨ Anime suggestions and community recommendations</li>
+      <li>🎨 Custom themes with color palettes</li>
+      <li>🗂️ Library categories, tags, filters and feed tabs</li>
+      <li>🔄 Two-way progress sync with trackers, SyncYomi &amp; Google Drive</li>
+      <li>📺 Android TV and Fire TV support</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Download</h2>
+    <p>Requires Android 8.0 or higher. Grab the latest APK from the
+      <a href="https://github.com/goADX/Habibu/releases/latest" style="color: var(--accent);">releases page</a>.
+      The app can update itself in-app once installed.</p>
+  </section>
+
+</div>
+
+<footer>
+  <p>Habibu is free and open source software licensed under GPLv3, based on
+    <a href="https://github.com/komikku-app/anikku">Anikku</a>,
+    <a href="https://github.com/aniyomiorg/aniyomi">Aniyomi</a> and
+    <a href="https://github.com/mihonapp/mihon">Mihon</a>.
+    It hosts no content and has no affiliation with any content provider.</p>
+</footer>
+
+</body>
+</html>
