@@ -207,7 +207,6 @@
     <string name="editor_create_error">Unable to create file</string>
     <string name="editor_rename_error">Unable to rename file</string>
     <string name="editor_delete_error">Unable to delete file</string>
-    <string name="editor_delete_file">Delete file</string>
     <string name="editor_delete_file_confirmation">Do you wish to delete the file \"%s\"?</string>
     <!-- Player settings - Advanced -->
     <string name="pref_player_advanced">Advanced</string>
@@ -563,7 +562,7 @@
     <string name="unseen">Unseen</string>
     <string name="label_manga_extension_repos">Manga extension repos</string>
     <string name="label_anime_extension_repos">Anime extension repos</string>
-    <string name="onboarding_storage_action_create_folder">Create default Anikku folder</string>
+    <string name="onboarding_storage_action_create_folder">Create default Habibu folder</string>
     <string name="download_speed_limit">Chapter download speed limit</string>
     <string name="download_speed_limit_hint">Set to 0 to disable the speed limit.</string>
     <string name="filler">Filler</string>
