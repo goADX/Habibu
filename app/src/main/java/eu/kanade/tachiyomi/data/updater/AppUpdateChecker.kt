@@ -95,12 +95,10 @@ class AppUpdateChecker(
 
 val GITHUB_REPO: String by lazy { getGithubRepo() }
 
-fun getGithubRepo(peekIntoPreview: Boolean = false): String =
-    if (isPreviewBuildType || peekIntoPreview) {
-        "komikku-app/anikku-preview"
-    } else {
-        "komikku-app/anikku"
-    }
+// ANK -->
+// Habibu fork: check this fork's repo for app updates (no separate preview repo).
+fun getGithubRepo(peekIntoPreview: Boolean = false): String = "goADX/Habibu"
+// ANK <--
 
 val RELEASE_TAG: String by lazy { getReleaseTag() }
 
