@@ -87,6 +87,11 @@ data object MoreTab : Tab {
             onClickPlayerSettings = { navigator.push(PlayerSettingsScreen) },
             onClickSettings = { navigator.push(SettingsScreen()) },
             onClickAbout = { navigator.push(SettingsScreen(SettingsScreen.Destination.About)) },
+            // HAB -->
+            onClickHabibuAbout = {
+                navigator.push(eu.kanade.tachiyomi.ui.habibunotes.HabibuNotesScreen("about"))
+            },
+            // HAB <--
             // SY -->
             onClickUpdates = { navigator.push(UpdatesTab) },
             onClickHistory = { navigator.push(HistoryTab) },

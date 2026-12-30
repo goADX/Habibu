@@ -188,6 +188,15 @@ data object LibraryTab : Tab {
                         Injekt.get<DownloadCache>().invalidateCache()
                         context.toast(MR.strings.download_cache_invalidated)
                     },
+                    // HAB -->
+                    onClickAnimeRelations = {
+                        navigator.push(
+                            eu.kanade.tachiyomi.ui.habibunotes.HabibuNotesScreen(
+                                eu.kanade.tachiyomi.ui.habibunotes.ANIME_RELATION_PATH,
+                            ),
+                        )
+                    },
+                    // HAB <--
                     // For scroll overlay when no tab
                     scrollBehavior = scrollBehavior.takeIf { !state.showCategoryTabs },
                 )

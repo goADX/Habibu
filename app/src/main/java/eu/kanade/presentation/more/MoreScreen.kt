@@ -70,6 +70,9 @@ fun MoreScreen(
     onClickPlayerSettings: () -> Unit,
     onClickSettings: () -> Unit,
     onClickAbout: () -> Unit,
+    // HAB -->
+    onClickHabibuAbout: () -> Unit,
+    // HAB <--
     onClickUpdates: () -> Unit,
     onClickHistory: () -> Unit,
     // KMK -->
@@ -216,6 +219,15 @@ fun MoreScreen(
                     onPreferenceClick = onClickAbout,
                 )
             }
+            // HAB -->
+            item {
+                TextPreferenceWidget(
+                    title = stringResource(tachiyomi.i18n.hab.HBR.strings.habibu_notes_about_developers),
+                    icon = Icons.Outlined.Info,
+                    onPreferenceClick = onClickHabibuAbout,
+                )
+            }
+            // HAB <--
             item {
                 TextPreferenceWidget(
                     title = stringResource(MR.strings.label_help),

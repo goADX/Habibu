@@ -204,6 +204,9 @@ kotlin {
 dependencies {
     implementation(projects.i18n)
     implementation(projects.i18nAniyomi)
+    // HAB -->
+    implementation(projects.i18nHab)
+    // HAB <--
     // KMK -->
     implementation(projects.i18nKmk)
     implementation(projects.i18nAnk)

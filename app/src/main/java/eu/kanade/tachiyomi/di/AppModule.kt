@@ -159,6 +159,9 @@ class AppModule(val app: Application) : InjektModule {
         // <-- AY
 
         addSingletonFactory { NetworkHelper(app, get(), isDebugBuildType) }
+        // HAB -->
+        addSingletonFactory { eu.kanade.tachiyomi.data.habibunotes.HabibuNotesRepository(get(), get()) }
+        // HAB <--
         addSingletonFactory { JavaScriptEngine(app) }
 
         addSingletonFactory<SourceManager> { AndroidSourceManager(app, get(), get()) }

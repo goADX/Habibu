@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="habibu_notes_about_developers">About &amp; Developers</string>
+    <string name="habibu_notes_relation_title">Anime &amp; Manga order and relation</string>
+    <string name="habibu_notes_loading">Loading Habibu Notes...</string>
+    <string name="habibu_notes_load_error">Could not load this folder. Check your connection and try again.</string>
+    <string name="habibu_notes_empty">This folder is empty.</string>
+    <string name="habibu_notes_open_external">Open externally</string>
+    <string name="habibu_notes_download">Download</string>
+    <string name="habibu_notes_open_failed">No app could open this file.</string>
+    <string name="habibu_notes_download_started">Download started.</string>
+</resources>

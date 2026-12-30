@@ -60,6 +60,9 @@ class UpdatesScreenModel(
     private val sourceManager: SourceManager = Injekt.get(),
     private val downloadManager: DownloadManager = Injekt.get(),
     private val downloadCache: DownloadCache = Injekt.get(),
+    // HAB -->
+    private val habibuNotesRepository: eu.kanade.tachiyomi.data.habibunotes.HabibuNotesRepository = Injekt.get(),
+    // HAB <--
     private val updateChapter: UpdateChapter = Injekt.get(),
     private val setReadStatus: SetReadStatus = Injekt.get(),
     private val getUpdates: GetUpdates = Injekt.get(),
@@ -210,6 +213,17 @@ class UpdatesScreenModel(
     }
 
     fun updateLibrary(): Boolean {
+        // HAB -->
+        screenModelScope.launch {
+            try {
+                habibuNotesRepository.refreshRemote()
+            } catch (exception: kotlinx.coroutines.CancellationException) {
+                throw exception
+            } catch (exception: Exception) {
+                logcat(LogPriority.ERROR, exception)
+            }
+        }
+        // HAB <--
         val started = LibraryUpdateJob.startNow(Injekt.get<Application>())
         screenModelScope.launch {
             _events.send(Event.LibraryUpdateTriggered(started))

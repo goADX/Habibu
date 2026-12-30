@@ -54,6 +54,9 @@ include(":data")
 include(":domain")
 include(":i18n")
 include(":i18n-aniyomi")
+// HAB -->
+include(":i18n-hab")
+// HAB <--
 // KMK -->
 include(":i18n-kmk")
 include(":i18n-ank")
