@@ -265,7 +265,7 @@ internal fun firstImageUrl(markdown: String): String? =
         ?.get(1)
 
 internal fun sanitizeMarkdown(markdown: String, parentPath: String): String =
-    Regex("""(!?\[([^]]*)]\()([^)]+)(\))""").replace(markdown) { match ->
+    Regex("""(!?\[([^]]*)]\()((?:[^()]|\([^()]*\))*)(\))""").replace(markdown) { match ->
         val image = match.groupValues[1].startsWith("!")
         val label = match.groupValues[2]
         val destination = match.groupValues[3].trim().removeSurrounding("<", ">").substringBefore(' ')
@@ -281,6 +281,7 @@ private fun safeMarkdownDestination(destination: String, parentPath: String, ima
     destination.toHttpUrlOrNull()?.let { url ->
         return url.toString().takeIf { url.isHttps }
     }
+    if (Regex("""^[A-Za-z][A-Za-z0-9+.-]*:""").containsMatchIn(destination)) return null
     if (destination.startsWith('#')) return destination
     if (destination.startsWith('/') || '\\' in destination) return null
 
