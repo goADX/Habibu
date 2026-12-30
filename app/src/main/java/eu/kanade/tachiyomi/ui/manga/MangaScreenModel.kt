@@ -94,8 +94,10 @@ import kotlinx.collections.immutable.toImmutableList
 import kotlinx.collections.immutable.toImmutableSet
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.collectLatest
@@ -111,6 +113,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.supervisorScope
+import kotlinx.coroutines.withTimeoutOrNull
 import logcat.LogPriority
 import mihon.domain.chapter.interactor.FilterChaptersForDownload
 import mihon.domain.manga.model.toDomainManga
@@ -183,6 +186,7 @@ import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
 import java.util.Calendar
 import kotlin.math.floor
+import kotlin.time.Duration.Companion.seconds
 import androidx.compose.runtime.State as RuntimeState
 
 class MangaScreenModel(
@@ -383,7 +387,12 @@ class MangaScreenModel(
                 // SY <--
                 .flowWithLifecycle(lifecycle)
                 .collectLatest { (manga, chapters/* AY --> */, seasons/* <-- AY */ /* SY --> */, mergedData /* SY <-- */) ->
-                    val chapterItems = chapters.toChapterListItems(manga /* SY --> */, mergedData /* SY <-- */)
+                    // ANK -->
+                    // It may still have episodes from before it had seasons, which it doesn't list or resume
+                    val listedChapters = if (manga.fetchType == FetchType.Seasons) emptyList() else chapters
+                    // ANK <--
+                    val chapterItems = /* ANK --> */ listedChapters /* ANK <-- */
+                        .toChapterListItems(manga /* SY --> */, mergedData /* SY <-- */)
                     updateSuccessState {
                         it.copy(
                             manga = manga,
@@ -486,6 +495,10 @@ class MangaScreenModel(
             val needRefreshChapter = chapters.isEmpty() && manga.fetchType == FetchType.Episodes
             val needRefreshSeason = seasons.isEmpty() && manga.fetchType == FetchType.Seasons
             // <-- AY
+            // ANK -->
+            // An entry without episodes may have seasons instead, which some sources only tell in the details
+            val mayHaveSeasons = needRefreshChapter && manga.parentId == null && manga.source != MERGED_SOURCE_ID
+            // ANK <--
 
             // Show what we have earlier
             mutableState.update {
@@ -540,12 +553,14 @@ class MangaScreenModel(
                     // KMK -->
                     async { syncTrackers() },
                     // KMK <--
-                    async { if (needRefreshInfo) fetchMangaFromSource() },
+                    // ANK -->
                     async {
-                        // AY -->
-                        if (needRefreshChapter || needRefreshSeason) fetchEpisodesAndSeasonsFromSource()
-                        // <-- AY
+                        fetchDetailsAndItemsFromSource(
+                            fetchDetails = needRefreshInfo || mayHaveSeasons,
+                            fetchItems = needRefreshChapter || needRefreshSeason,
+                        )
                     },
+                    // ANK <--
                 )
                 fetchFromSourceTasks.awaitAll()
                 // KMK -->
@@ -658,9 +673,14 @@ class MangaScreenModel(
                 // KMK -->
                 async { syncTrackers() },
                 // KMK <--
-                async { fetchMangaFromSource(manualFetch) },
                 // ANK -->
-                async { fetchEpisodesAndSeasonsFromSource(manualFetch) },
+                async {
+                    fetchDetailsAndItemsFromSource(
+                        fetchDetails = true,
+                        fetchItems = true,
+                        manualFetch = manualFetch,
+                    )
+                },
                 // ANK <--
             )
             fetchFromSourceTasks.awaitAll()
@@ -668,6 +688,40 @@ class MangaScreenModel(
             successState?.let { updateAiringTime(it.manga, it.trackItems, manualFetch) }
         }
     }
+
+    // ANK -->
+    /**
+     * Fetch the details and the episodes or seasons from the source at the same time. If the details turn
+     * the entry into one with seasons, fetch those too.
+     */
+    private suspend fun fetchDetailsAndItemsFromSource(
+        fetchDetails: Boolean,
+        fetchItems: Boolean,
+        manualFetch: Boolean = false,
+    ) = coroutineScope {
+        val oldFetchType = successState?.manga?.fetchType ?: return@coroutineScope
+
+        val detailsJob = launch { if (fetchDetails) fetchMangaFromSource(manualFetch) }
+        if (fetchItems) fetchEpisodesAndSeasonsFromSource(manualFetch, detailsJob)
+        detailsJob.join()
+
+        if (!fetchDetails || oldFetchType == FetchType.Seasons) return@coroutineScope
+        val newManga = getMangaAndChaptersAndSeasons.awaitManga(mangaId)
+        if (newManga.fetchType == FetchType.Seasons) {
+            // Details which took long may have arrived while its episodes were being stored, so remove those again
+            withIOContext { updateManga.removeLateEpisodes(newManga) }
+            updateSuccessState { it.copy(manga = newManga) }
+            fetchSeasonsFromSource(manualFetch)
+        }
+    }
+
+    /**
+     * Wait for the details, but don't let a source that is slow to send them hold back its episodes.
+     */
+    private suspend fun Job.joinBriefly() {
+        withTimeoutOrNull(5.seconds) { join() }
+    }
+    // ANK <--
 
     // Manga info - start
 
@@ -1179,7 +1233,12 @@ class MangaScreenModel(
     /**
      * Requests an updated list of chapters from the source.
      */
-    private suspend fun fetchChaptersFromSource(manualFetch: Boolean = false) {
+    private suspend fun fetchChaptersFromSource(
+        manualFetch: Boolean = false,
+        // ANK -->
+        detailsJob: Job? = null,
+        // ANK <--
+    ) {
         val state = successState ?: return
         try {
             withIOContext {
@@ -1187,7 +1246,7 @@ class MangaScreenModel(
                 if (state.source !is MergedSource) {
                     // SY <--
                     // AY -->
-                    updateEpisodesFromSource(state.manga, state.source, manualFetch)
+                    updateEpisodesFromSource(state.manga, state.source, manualFetch/* ANK --> */, detailsJob/* ANK <-- */)
                     // <-- AY
                     // SY -->
                 } else {
@@ -1199,6 +1258,13 @@ class MangaScreenModel(
                 // KMK <--
             }
         } catch (e: Throwable) {
+            // ANK -->
+            // The details may still turn this into an entry with seasons, which has no episodes to find.
+            // Nothing is held back here but the error, so wait for them however long they take
+            detailsJob?.join()
+            if (getMangaAndChaptersAndSeasons.awaitManga(mangaId).fetchType == FetchType.Seasons) return
+            // ANK <--
+
             val message = if (e is NoEpisodesException) {
                 context.stringResource(AYMR.strings.no_episodes_error)
             } else {
@@ -1222,17 +1288,32 @@ class MangaScreenModel(
         anime: Anime,
         source: AnimeSource,
         manualFetch: Boolean = false,
+        // ANK -->
+        detailsJob: Job? = null,
+        // ANK <--
     ) {
         val episodes = source.getEpisodeList(anime.toSManga())
 
+        // ANK -->
+        // The details can still turn this into an entry with seasons, so give them some time before storing
+        // episodes it may not need. If they take longer, UpdateManga removes the unused ones again.
+        detailsJob?.joinBriefly()
+        // They may also have renamed it together with its download folder
+        val updatedAnime = getMangaAndChaptersAndSeasons.awaitManga(anime.id)
+        if (updatedAnime.fetchType == FetchType.Seasons) return
+        // ANK <--
+
         val newEpisodes = syncChaptersWithSource.await(
             episodes,
-            anime,
+            /* ANK --> */ updatedAnime /* ANK <-- */,
             source,
             manualFetch,
         )
 
-        if (manualFetch) {
+        // ANK -->
+        val hasSeasonsNow = getMangaAndChaptersAndSeasons.awaitManga(anime.id).fetchType == FetchType.Seasons
+        // ANK <--
+        if (manualFetch/* ANK --> */ && !hasSeasonsNow/* ANK <-- */) {
             downloadNewChapters(newEpisodes)
         }
     }
@@ -1348,12 +1429,17 @@ class MangaScreenModel(
     /**
      * Requests an updated list of episodes and seasons from the source.
      */
-    private suspend fun fetchEpisodesAndSeasonsFromSource(manualFetch: Boolean = false) {
+    private suspend fun fetchEpisodesAndSeasonsFromSource(
+        manualFetch: Boolean = false,
+        // ANK -->
+        detailsJob: Job? = null,
+        // ANK <--
+    ) {
         val state = successState ?: return
 
         when (state.manga.fetchType) {
             FetchType.Seasons -> fetchSeasonsFromSource(manualFetch)
-            FetchType.Episodes -> fetchChaptersFromSource(manualFetch)
+            FetchType.Episodes -> fetchChaptersFromSource(manualFetch/* ANK --> */, detailsJob/* ANK <-- */)
         }
     }
 
@@ -2304,7 +2390,14 @@ class MangaScreenModel(
                         // AM -->
                         // For now, only enhanced trackers supports season tracking to sync the seasons.
                         // This could probably be fleshed out later.
-                        .filter { manga.fetchType == FetchType.Episodes || it is EnhancedTracker }
+                        .filter { tracker ->
+                            manga.fetchType == FetchType.Episodes ||
+                                tracker is EnhancedTracker ||
+                                // ANK -->
+                                // Tracked before it turned into an entry with seasons
+                                mangaTracks.any { it.trackerId == tracker.id }
+                            // ANK <--
+                        }
                     // <-- AM
                 } ?: loggedInTrackers.filterNot { it is EnhancedTracker }
                 // KMK <--

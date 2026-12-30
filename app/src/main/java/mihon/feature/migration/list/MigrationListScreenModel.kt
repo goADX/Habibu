@@ -177,6 +177,12 @@ class MigrationListScreenModel(
                             async innerAsync@{
                                 sourceSemaphore.withPermit {
                                     val result = searchSource(manga.manga, source, deepSearchMode)
+                                    // ANK -->
+                                    if (manga.manga.fetchType == FetchType.Seasons) {
+                                        // There are no episodes to compare, so take the first one with seasons
+                                        return@innerAsync result?.takeIf { it.first.fetchType == FetchType.Seasons }
+                                    }
+                                    // ANK <--
                                     if (result == null || result.second.chapterCount == 0) return@innerAsync null
                                     result
                                 }
@@ -203,13 +209,19 @@ class MigrationListScreenModel(
                 try {
                     val newManga = sourceManager.getOrStub(result.first.source).getMangaDetails(result.first.toSManga())
                     updateManga.awaitUpdateFromSource(result.first, newManga, true)
-                } catch (e: CancellationException) {
-                    throw e
                 } catch (_: Exception) {
+                    // ANK -->
+                    // A timeout of the extension also throws a CancellationException, and must not end the search
+                    currentCoroutineContext().ensureActive()
+                    // ANK <--
                 }
             }
 
-            manga.searchResult.value = result?.first?.let {
+            // ANK -->
+            // The details may have turned it into an entry with seasons
+            val resultManga = result?.first?.let { getManga.await(it.id) ?: it }
+            // ANK <--
+            manga.searchResult.value = /* ANK --> */ resultManga/* ANK <-- */?.let {
                 // AY -->
                 if (manga.manga.fetchType == it.fetchType) {
                     it.toSuccessSearchResult()
@@ -224,6 +236,10 @@ class MigrationListScreenModel(
             }
             if (result != null &&
                 hideWithoutUpdates &&
+                // ANK -->
+                // Entries with seasons have no episodes to compare
+                manga.manga.fetchType != FetchType.Seasons &&
+                // ANK <--
                 (result.second.latestChapter ?: 0.0) <= (manga.latestChapter ?: 0.0)
             ) {
                 removeManga(manga)
@@ -247,7 +263,15 @@ class MigrationListScreenModel(
 
             if (searchResult == null || (searchResult.url == manga.url && source.id == manga.source)) return null
 
-            val localManga = networkToLocalManga(searchResult)
+            // ANK -->
+            var localManga = networkToLocalManga(searchResult)
+            if (manga.fetchType == FetchType.Seasons && localManga.fetchType == FetchType.Episodes) {
+                // Some sources only tell that an entry has seasons in its details
+                localManga = updateDetails(localManga)
+            }
+            // It has no episodes to compare or store
+            if (localManga.fetchType == FetchType.Seasons) return localManga to getChapterInfo(localManga.id)
+            // ANK <--
             try {
                 val chapters =
                     /* KMK -->
@@ -261,13 +285,35 @@ class MigrationListScreenModel(
             } catch (e: Exception) {
                 logcat(LogPriority.ERROR, e)
             }
-            localManga to getChapterInfo(localManga.id)
-        } catch (e: CancellationException) {
-            throw e
+            // ANK -->
+            val chapterInfo = getChapterInfo(localManga.id)
+            // It may have no episodes because it has seasons. Only ask then, to save a request for each match
+            if (chapterInfo.chapterCount == 0) localManga = updateDetails(localManga)
+            localManga to chapterInfo
+            // ANK <--
         } catch (_: Exception) {
+            // ANK -->
+            // A timeout of the extension also throws a CancellationException, and must not end the search
+            currentCoroutineContext().ensureActive()
+            // ANK <--
             null
         }
     }
+
+    // ANK -->
+    /** Save the details of a migration target, which can turn it into an entry with seasons */
+    private suspend fun updateDetails(manga: Manga): Manga {
+        try {
+            val details = sourceManager.getOrStub(manga.source).getAnimeDetails(manga.toSManga())
+            updateManga.awaitUpdateFromSource(manga, details, true)
+        } catch (e: Exception) {
+            // Only stop when this search is cancelled, not when a timeout of the extension throws the same exception
+            currentCoroutineContext().ensureActive()
+            logcat(LogPriority.ERROR, e)
+        }
+        return getManga.await(manga.id) ?: manga
+    }
+    // ANK <--
 
     private suspend fun updateMigrationProgress() {
         mutableState.update { state ->
@@ -307,7 +353,11 @@ class MigrationListScreenModel(
         migratingManga.searchResult.value = SearchResult.Searching
         screenModelScope.launchIO {
             val result = migratingManga.migrationScope.async {
-                val manga = getManga.await(target) ?: return@async null
+                // ANK -->
+                val storedManga = getManga.await(target) ?: return@async null
+                // The details may turn it into an entry with seasons, so save them before asking for its episodes
+                val manga = updateDetails(storedManga)
+                // ANK <--
                 try {
                     val source = sourceManager.get(manga.source)!!
                     // AY -->
@@ -349,14 +399,6 @@ class MigrationListScreenModel(
             }
             // <-- AY
 
-            try {
-                val newAnime = sourceManager.getOrStub(resultAnime.source).getAnimeDetails(resultAnime.toSManga())
-                updateManga.awaitUpdateFromSource(resultAnime, newAnime, true)
-            } catch (e: CancellationException) {
-                // Ignore cancellations
-                throw e
-            } catch (_: Exception) {
-            }
             migratingManga.searchResult.value = resultAnime.toSuccessSearchResult()
             updateMigrationProgress()
         }
