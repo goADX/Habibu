@@ -146,7 +146,7 @@ class HabibuNotesRepository(
         val firstPage = getJsonResponse(url)
         val commits = firstPage.body.jsonArray
         val lastPageUrl = firstPage.lastPageUrl
-        val oldestPage = if (lastPageUrl != null) getJson(lastPageUrl).jsonArray else commits
+        val oldestPage = if (lastPageUrl != null) getJsonResponse(lastPageUrl).body.jsonArray else commits
         oldestPage.lastOrNull()?.let(::commitTimestamp)
     } catch (exception: CancellationException) {
         throw exception

@@ -112,6 +112,7 @@ class HabibuNotesScreen(
                 else -> {
                     PullRefresh(
                         refreshing = state.isRefreshing,
+                        enabled = !state.isLoading,
                         onRefresh = { screenModel.load(refresh = true) },
                         indicatorPadding = contentPadding,
                     ) {

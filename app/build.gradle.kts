@@ -29,8 +29,8 @@ android {
         applicationId = "app.anikku"
 
         // HAB -->
-        versionCode = 12
-        versionName = "0.3.2"
+        versionCode = 13
+        versionName = "0.3.3"
         // HAB <--
 
         buildConfigField("String", "COMMIT_COUNT", "\"${getCommitCount()}\"")
