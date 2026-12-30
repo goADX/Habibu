@@ -2,6 +2,7 @@
 <resources>
     <string name="habibu_notes_about_developers">About &amp; Developers</string>
     <string name="habibu_notes_relation_title">Anime &amp; Manga order and relation</string>
+    <string name="habibu_notes_refresh">Refresh</string>
     <string name="habibu_notes_loading">Loading Habibu Notes...</string>
     <string name="habibu_notes_load_error">Could not load this folder. Check your connection and try again.</string>
     <string name="habibu_notes_empty">This folder is empty.</string>

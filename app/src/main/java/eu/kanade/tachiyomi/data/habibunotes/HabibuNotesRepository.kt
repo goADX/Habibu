@@ -72,14 +72,14 @@ class HabibuNotesRepository(
             val mainMarkdown = mainNode?.path?.endsWith(".md", ignoreCase = true) == true
             val mainImage = mainContent?.let { firstImageUrl(sanitizeMarkdown(it, safePath)) }
             val visibleChildren = children.filterNot { node ->
-                !node.isDirectory && isMainDocumentName(node.path.substringAfterLast('/'))
+                node.type != "tree" && isMainDocumentName(node.path.substringAfterLast('/'))
             }
 
             val entries = coroutineScope {
                 visibleChildren.map { child ->
                     async {
                         val createdAt = historySemaphore.withPermit { fetchCreatedAt(child.path) }
-                        val thumbnailUrl = if (child.isDirectory) {
+                        val thumbnailUrl = if (child.type == "tree") {
                             val nestedChildren = immediateChildren(tree, child.path)
                             selectMainDocument(nestedChildren)?.let { main ->
                                 runCatching { fetchRaw(main.path) }
@@ -92,7 +92,7 @@ class HabibuNotesRepository(
                         HabibuNotesEntry(
                             name = child.path.substringAfterLast('/'),
                             path = child.path,
-                            isDirectory = child.isDirectory,
+                            isDirectory = child.type == "tree",
                             createdAt = createdAt,
                             thumbnailUrl = thumbnailUrl,
                             rawUrl = rawUrl(child.path),

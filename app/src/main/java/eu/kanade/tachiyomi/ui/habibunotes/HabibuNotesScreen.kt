@@ -50,7 +50,6 @@ import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import tachiyomi.i18n.MR
 import tachiyomi.i18n.hab.HBR
 import tachiyomi.presentation.core.components.ScrollbarLazyColumn
 import tachiyomi.presentation.core.components.material.PullRefresh
@@ -90,7 +89,7 @@ class HabibuNotesScreen(
                         AppBarActions(
                             persistentListOf(
                                 AppBar.Action(
-                                    title = stringResource(MR.strings.action_refresh),
+                                    title = stringResource(HBR.strings.habibu_notes_refresh),
                                     icon = Icons.Outlined.Refresh,
                                     onClick = { screenModel.load(refresh = true) },
                                 ),
