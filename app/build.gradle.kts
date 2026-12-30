@@ -28,8 +28,10 @@ android {
     defaultConfig {
         applicationId = "app.anikku"
 
-        versionCode = 10
-        versionName = "0.3.0"
+        // HAB -->
+        versionCode = 11
+        versionName = "0.3.1"
+        // HAB <--
 
         buildConfigField("String", "COMMIT_COUNT", "\"${getCommitCount()}\"")
         buildConfigField("String", "COMMIT_SHA", "\"${getGitSha()}\"")
